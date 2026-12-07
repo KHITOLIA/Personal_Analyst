@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}AI Analyst | Report{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include "_sidebar.html" %}
+
+    <main class="page report">
+        <header class="page-head">
+            <div>
+                <h1>Dataset report</h1>
+                <p class="text-secondary mb-0">{{ original_filename }} &middot; generated {{ generated_at }}</p>
+            </div>
+            <div class="d-flex gap-2 no-print">
+                <a href="/download/cleaned.csv" class="btn btn-outline-primary"><i class="bi bi-download"></i> Cleaned CSV</a>
+                <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print or save as PDF</button>
+            </div>
+        </header>
+
+        <section class="panel">
+            <h4>Summary</h4>
+            <p>
+                The dataset has <strong>{{ "{:,}".format(profile.total_rows) }}</strong> rows and
+                <strong>{{ profile.total_columns }}</strong> columns, with
+                <strong>{{ profile.quality.completeness }}%</strong> of cells filled.
+                There {{ 'is' if profile.quality.duplicate_rows == 1 else 'are' }}
+                <strong>{{ profile.quality.duplicate_rows }}</strong> duplicate row{{ '' if profile.quality.duplicate_rows == 1 else 's' }}
+                and <strong>{{ profile.quality.missing_cells }}</strong> missing cell{{ '' if profile.quality.missing_cells == 1 else 's' }}.
+            </p>
+            <p class="text-secondary mb-0">
+                {{ profile.numerical_columns|length }} numerical, {{ profile.categorical_columns|length }} categorical,
+                {{ profile.datetime_columns|length }} date and {{ profile.boolean_columns|length }} boolean columns.
+                The cleaned CSV removes duplicate rows and uses the standardized column names.
+            </p>
+        </section>
+
+        <section class="panel">
+            <h4>Findings</h4>
+            {% for insight in eda.insights %}
+            <div class="insight-card insight-{{ insight.type }}">
+                <h6>{{ insight.title }}</h6><p class="mb-0">{{ insight.description }}</p>
+            </div>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <h4>Numerical statistics</h4>
+            {% if eda.statistics %}
+            <div class="table-responsive">
+                <table class="table data-table">
+                    <thead><tr><th>Column</th><th>Mean</th><th>Median</th><th>Std</th><th>Min</th><th>Max</th><th>Skew</th></tr></thead>
+                    <tbody>
+                    {% for col, s in eda.statistics.items() %}
+                    <tr><td>{{ col }}</td><td>{{ s.mean }}</td><td>{{ s.median }}</td><td>{{ s.std if s.std is not none else '-' }}</td>
+                        <td>{{ s.min }}</td><td>{{ s.max }}</td><td>{{ s.skewness }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}<p class="text-secondary mb-0">No numerical columns.</p>{% endif %}
+        </section>
+
+        <section class="panel">
+            <h4>Outliers</h4>
+            {% if eda.outliers %}
+            <div class="table-responsive">
+                <table class="table data-table">
+                    <thead><tr><th>Column</th><th>Lower bound</th><th>Upper bound</th><th>Outliers</th><th>Share</th></tr></thead>
+                    <tbody>
+                    {% for col, o in eda.outliers.items() %}
+                    <tr><td>{{ col }}</td><td>{{ o.lower_bound }}</td><td>{{ o.upper_bound }}</td>
+                        <td>{{ o.outlier_count }}</td><td>{{ o.outlier_percentage }}%</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}<p class="text-secondary mb-0">No numerical columns with enough values.</p>{% endif %}
+        </section>
+
+        <section class="panel">
+            <h4>Strongest correlations</h4>
+            {% for item in eda.correlations[:10] %}
+            <p class="corr-row"><span>{{ item.column1 }} and {{ item.column2 }}</span><strong>{{ item.correlation }}</strong></p>
+            {% else %}<p class="text-secondary mb-0">At least two numerical columns are needed.</p>{% endfor %}
+        </section>
+
+        <section class="panel">
+            <h4>Columns</h4>
+            <div class="table-responsive">
+                <table class="table data-table">
+                    <thead><tr><th>Column</th><th>Type</th><th class="text-end">Missing</th><th class="text-end">Unique</th></tr></thead>
+                    <tbody>
+                    {% for col in profile.column_details %}
+                    <tr><td>{{ col.name }}</td><td>{{ col.dtype }}</td>
+                        <td class="text-end">{{ col.missing }} ({{ col.missing_pct }}%)</td><td class="text-end">{{ col.unique }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

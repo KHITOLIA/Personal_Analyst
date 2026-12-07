@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}AI Analyst | Overview{% endblock %}
+
+{% macro tags(title, columns, empty) %}
+<div class="col-md-6">
+    <div class="panel h-100">
+        <h5>{{ title }} <span class="count">{{ columns|length }}</span></h5>
+        {% for col in columns %}<span class="column-tag">{{ col }}</span>
+        {% else %}<p class="text-secondary mb-0">{{ empty }}</p>{% endfor %}
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="app-shell">
+    {% include "_sidebar.html" %}
+
+    <main class="page">
+        <header class="page-head">
+            <div>
+                <h1>Overview</h1>
+                {% if profile %}<p class="text-secondary mb-0">{{ original_filename }}</p>{% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/" class="btn btn-outline-primary"><i class="bi bi-upload"></i> New dataset</a>
+                {% if profile %}
+                <form action="/clear-dataset" method="POST" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-outline-danger" type="submit"
+                            onclick="return confirm('Remove the uploaded dataset?')">Remove</button>
+                </form>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if profile %}
+        <div class="row g-3">
+            <div class="col-6 col-lg-3"><div class="kpi"><span>Rows</span><strong>{{ "{:,}".format(profile.total_rows) }}</strong><small>records</small></div></div>
+            <div class="col-6 col-lg-3"><div class="kpi"><span>Columns</span><strong>{{ profile.total_columns }}</strong><small>fields</small></div></div>
+            <div class="col-6 col-lg-3"><div class="kpi {{ 'kpi-warn' if profile.quality.missing_cells }}"><span>Missing cells</span><strong>{{ "{:,}".format(profile.quality.missing_cells) }}</strong><small>empty values</small></div></div>
+            <div class="col-6 col-lg-3"><div class="kpi {{ 'kpi-warn' if profile.quality.duplicate_rows }}"><span>Duplicate rows</span><strong>{{ "{:,}".format(profile.quality.duplicate_rows) }}</strong><small>repeated records</small></div></div>
+        </div>
+
+        <section class="panel">
+            <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+                <h4>Completeness</h4>
+                <strong>{{ profile.quality.completeness }}%</strong>
+            </div>
+            <div class="progress mt-2" role="progressbar" aria-label="Dataset completeness"
+                 aria-valuenow="{{ profile.quality.completeness }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" style="width: {{ profile.quality.completeness }}%"></div>
+            </div>
+            <small class="text-secondary">{{ "{:,}".format(profile.quality.total_cells) }} cells checked</small>
+        </section>
+
+        <div class="row g-3 mt-0">
+            {{ tags("Numerical columns", profile.numerical_columns, "None found.") }}
+            {{ tags("Categorical columns", profile.categorical_columns, "None found.") }}
+            {{ tags("Date columns", profile.datetime_columns, "None found.") }}
+            {{ tags("Boolean columns", profile.boolean_columns, "None found.") }}
+        </div>
+
+        <section class="panel">
+            <h4>Missing values</h4>
+            {% if profile.missing_values %}
+            <div class="table-responsive">
+                <table class="table data-table">
+                    <thead><tr><th>Column</th><th class="text-end">Missing</th><th class="text-end">Share of rows</th></tr></thead>
+                    <tbody>
+                    {% for col in profile.column_details if col.missing %}
+                    <tr><td>{{ col.name }}</td><td class="text-end">{{ col.missing }}</td>
+                        <td class="text-end">{{ col.missing_pct }}%</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-success mb-0"><i class="bi bi-check-circle"></i> No missing values.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <h4>Numerical statistics</h4>
+            {% if profile.numerical_summary %}
+            <div class="table-responsive">
+                <table class="table data-table">
+                    <thead><tr><th>Metric</th>{% for c in profile.numerical_summary %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for metric in ['count','mean','std','min','25%','50%','75%','max'] %}
+                    <tr><td><strong>{{ metric }}</strong></td>
+                        {% for c, v in profile.numerical_summary.items() %}<td>{{ v.get(metric, '-') }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}<p class="text-secondary mb-0">No numerical columns.</p>{% endif %}
+        </section>
+
+        <section class="panel">
+            <h4>Columns</h4>
+            <div class="table-responsive">
+                <table class="table data-table">
+                    <thead><tr><th>Column</th><th>Type</th><th class="text-end">Non-null</th><th class="text-end">Missing</th><th class="text-end">Unique</th></tr></thead>
+                    <tbody>
+                    {% for col in profile.column_details %}
+                    <tr><td>{{ col.name }}</td><td><code>{{ col.dtype }}</code></td>
+                        <td class="text-end">{{ col.non_null }}</td><td class="text-end">{{ col.missing }}</td>
+                        <td class="text-end">{{ col.unique }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h4>Preview (first 5 rows)</h4>
+                <a href="/data-explorer" class="btn btn-outline-primary btn-sm">Browse all rows</a>
+            </div>
+            <div class="table-responsive mt-2">
+                <table class="table data-table">
+                    <thead><tr>{% for col in profile.column_details %}<th>{{ col.name }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in profile.first_five %}
+                    <tr>{% for col in profile.column_details %}<td>{{ row[col.name] if row[col.name] is not none else '-' }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% else %}
+        <section class="panel empty-state">
+            <i class="bi bi-inbox"></i>
+            <h4>No dataset loaded</h4>
+            <p>Upload a CSV or Excel file to see its profile.</p>
+            <a href="/" class="btn btn-primary">Upload a dataset</a>
+        </section>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

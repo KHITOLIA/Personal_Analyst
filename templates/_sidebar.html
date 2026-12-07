@@ -1,0 +1,26 @@
+<aside class="rail">
+    <a href="/" class="rail-brand"><span class="rail-mark">◆</span> AI Analyst</a>
+
+    {% if current_dataset_name %}
+    <div class="rail-dataset">
+        <span class="status-dot"></span>
+        <div><small>Active dataset</small><strong title="{{ current_dataset_name }}">{{ current_dataset_name }}</strong></div>
+    </div>
+    {% endif %}
+
+    <nav class="rail-nav">
+        {% set items = [
+            ('dashboard', '/dashboard', 'bi-grid-1x2', 'Overview'),
+            ('data_explorer', '/data-explorer', 'bi-table', 'Data explorer'),
+            ('eda_page', '/eda', 'bi-bar-chart-line', 'Exploratory analysis'),
+            ('ai_analyst_page', '/ai-analyst', 'bi-chat-square-text', 'Ask the analyst'),
+            ('reports_page', '/reports', 'bi-file-earmark-text', 'Report') ] %}
+        {% for endpoint, url, icon, label in items %}
+        <a href="{{ url }}" class="rail-link {{ 'active' if request.endpoint == endpoint }}">
+            <i class="bi {{ icon }}"></i>{{ label }}
+        </a>
+        {% endfor %}
+    </nav>
+
+    <a href="/" class="rail-upload"><i class="bi bi-upload"></i> Upload another file</a>
+</aside>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}AI Analyst | Data explorer{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include "_sidebar.html" %}
+
+    <main class="page">
+        <header class="page-head">
+            <div>
+                <h1>Data explorer</h1>
+                <p class="text-secondary mb-0">{{ "{:,}".format(total_rows) }} rows. Column names are shown as the analyst sees them.</p>
+            </div>
+            <input type="search" id="rowFilter" class="form-control filter-input"
+                   placeholder="Filter rows on this page" aria-label="Filter rows on this page">
+        </header>
+
+        <section class="panel">
+            <div class="table-responsive explorer-scroll">
+                <table class="table data-table" id="explorerTable">
+                    <thead><tr><th>#</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in records %}
+                    <tr><td class="text-secondary">{{ start + loop.index }}</td>
+                        {% for column in columns %}<td>{{ row[column] if row[column] is not none else '-' }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="pager" aria-label="Pagination">
+                <span class="text-secondary">Rows {{ start + 1 }} to {{ start + records|length }} of {{ "{:,}".format(total_rows) }}</span>
+                <div class="d-flex gap-2 align-items-center">
+                    <a class="btn btn-outline-primary btn-sm {{ 'disabled' if page <= 1 }}" href="?page={{ page - 1 }}">Previous</a>
+                    <span>Page {{ page }} of {{ pages }}</span>
+                    <a class="btn btn-outline-primary btn-sm {{ 'disabled' if page >= pages }}" href="?page={{ page + 1 }}">Next</a>
+                </div>
+            </nav>
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("rowFilter").addEventListener("input", function () {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll("#explorerTable tbody tr").forEach(row => {
+        row.hidden = term && !row.textContent.toLowerCase().includes(term);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}AI Analyst | Exploratory analysis{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include "_sidebar.html" %}
+
+    <main class="page">
+        <header class="page-head">
+            <div>
+                <h1>Exploratory analysis</h1>
+                <p class="text-secondary mb-0">Statistics, outliers and relationships found automatically.</p>
+            </div>
+            <a href="/reports" class="btn btn-outline-primary"><i class="bi bi-file-earmark-text"></i> Open report</a>
+        </header>
+
+        <div id="edaLoading" class="panel loading-panel">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            <div><strong>Analyzing your dataset</strong>
+                <p class="text-secondary mb-0">Calculating statistics, outliers and charts.</p></div>
+        </div>
+        <div id="edaError" class="alert alert-danger mt-3" style="display:none"></div>
+
+        <div id="edaContent" style="display:none">
+            <p id="sampleNote" class="note" hidden></p>
+
+            <section class="panel"><h4>Findings</h4><div id="insightsContainer"></div></section>
+
+            <section class="panel">
+                <h4>Numerical statistics</h4>
+                <div class="table-responsive">
+                    <table class="table data-table">
+                        <thead><tr><th>Column</th><th>Mean</th><th>Median</th><th>Std</th><th>Min</th><th>Max</th><th>Skewness</th><th>Kurtosis</th></tr></thead>
+                        <tbody id="statisticsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel"><h4>Distributions</h4><div id="histogramContainer" class="eda-chart-grid"></div></section>
+            <section class="panel"><h4>Box plots</h4><div id="boxplotContainer" class="eda-chart-grid"></div></section>
+
+            <section class="panel">
+                <h4>Outlier summary</h4>
+                <p class="text-secondary">Values beyond 1.5 times the interquartile range.</p>
+                <div class="table-responsive">
+                    <table class="table data-table">
+                        <thead><tr><th>Column</th><th>Lower bound</th><th>Upper bound</th><th>Outliers</th><th>Share</th></tr></thead>
+                        <tbody id="outlierTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h4>Correlations</h4>
+                <div id="correlationChart" class="eda-chart-wide"></div>
+                <h5 class="mt-4">Strongest pairs</h5>
+                <div id="correlationList"></div>
+            </section>
+
+            <section class="panel"><h4>Categories</h4><div id="categoricalContainer" class="eda-chart-grid"></div></section>
+            <section class="panel"><h4>Relationships</h4><div id="scatterContainer" class="eda-chart-grid"></div></section>
+            <section class="panel" id="missingPanel" hidden><h4>Missing data</h4><div id="missingContainer"></div></section>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="{{ url_for('static', filename='js/eda.js') }}"></script>
+{% endblock %}

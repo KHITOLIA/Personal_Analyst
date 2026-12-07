@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}AI Analyst | Upload a dataset{% endblock %}
+
+{% block content %}
+<div class="landing">
+    <nav class="landing-nav">
+        <a class="rail-brand" href="/"><span class="rail-mark">◆</span> AI Analyst</a>
+        {% if current_dataset_name %}
+        <a href="/dashboard" class="btn btn-outline-light btn-sm">Continue with {{ current_dataset_name }}</a>
+        {% endif %}
+    </nav>
+
+    <section class="landing-grid">
+        <div class="landing-copy">
+            <h1>Ask your spreadsheet what it is hiding.</h1>
+            <p>Upload a CSV or Excel file. Check its quality, see the distributions and outliers, then ask follow-up questions in plain English.</p>
+
+            <ul class="landing-list">
+                <li><i class="bi bi-clipboard2-check"></i>
+                    <div><strong>Data quality at a glance</strong>Missing cells, duplicates and column types, flagged before you start.</div></li>
+                <li><i class="bi bi-graph-up"></i>
+                    <div><strong>Automatic exploration</strong>Distributions, correlations and outliers with plain-language notes.</div></li>
+                <li><i class="bi bi-chat-square-text"></i>
+                    <div><strong>Answers from real calculations</strong>The analyst runs checked tools on your data instead of guessing numbers.</div></li>
+            </ul>
+        </div>
+
+        <div class="upload-card">
+            <h2>Upload a dataset</h2>
+            <form action="/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label class="upload-area" id="dropArea" for="dataset">
+                    <i class="bi bi-file-earmark-arrow-up upload-icon"></i>
+                    <strong>Drop a file here or click to browse</strong>
+                    <span>CSV, XLSX or XLS, up to 20 MB</span>
+                    <input type="file" name="dataset" id="dataset" accept=".csv,.xlsx,.xls" hidden>
+                    <span id="fileName" class="file-name" role="status"></span>
+                </label>
+
+                <button type="submit" class="btn btn-primary w-100 mt-3" id="uploadButton" disabled>
+                    Analyze dataset
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

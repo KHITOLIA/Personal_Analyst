@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}AI Analyst | Ask the analyst{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include "_sidebar.html" %}
+
+    <main class="page ai-main">
+        <header class="page-head">
+            <div>
+                <h1>Ask the analyst</h1>
+                <p class="text-secondary mb-0">Questions are answered with calculations on {{ current_dataset_name }}.</p>
+            </div>
+            <button class="btn btn-outline-primary" id="clearChat" type="button">Clear chat</button>
+        </header>
+
+        <section class="panel chat-panel">
+            <div id="chatMessages" class="chat-messages" aria-live="polite">
+                <div class="chat-message assistant-message">
+                    <div class="message-avatar">AI</div>
+                    <div class="message-content">
+                        <strong>Analyst</strong>
+                        <p>I can summarize columns, compare groups, rank records, check correlations and draw charts. What would you like to know?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggestion-area">
+                {% for text in suggestions %}<button type="button" class="suggestion-btn">{{ text }}</button>{% endfor %}
+            </div>
+
+            <form id="chatForm" class="chat-input-area">
+                <textarea id="userQuestion" rows="2" maxlength="2000" required
+                          placeholder="Ask about your dataset. Enter sends, Shift+Enter adds a line."></textarea>
+                <button type="submit" id="sendButton" class="btn btn-primary">Send</button>
+            </form>
+            <p class="note mb-0">Check important figures against the data; the analyst can misread a question.</p>
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}
